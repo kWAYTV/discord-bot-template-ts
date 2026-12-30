@@ -20,15 +20,15 @@
     "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@biomejs/biome": "2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "bumpp": "^12.3.0",
     "husky": "^9.1.7",
     "lint-staged": "17.7.1",
-    "rimraf": "^6.1.4",
-    "turbo": "2.11.13",
-    "ultracite": "8.3.1"
+    "rimraf": "^6.1.6",
+    "turbo": "2.11.17",
+    "ultracite": "8.4.2"
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {
