@@ -15,6 +15,7 @@
       "outputs": []
     },
     "dev": {
+      "passThroughEnv": ["*"],
       "cache": false,
       "persistent": true
     }
