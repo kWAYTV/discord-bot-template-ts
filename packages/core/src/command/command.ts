@@ -12,7 +12,11 @@ import type {
 export interface Command {
   /** Extra names for prefix invocation. */
   aliases?: readonly string[];
-  /** Permissions a member needs. Enforced by Discord for slash commands and by the bot for prefix commands. */
+  /**
+   * Permissions a member needs. Also makes the command server-only. An empty set (`[]` or `0n`) means administrators only.
+   * Enforced by Discord for slash commands and by the bot for prefix commands. Server admins can change who may use a
+   * slash command in Server Settings > Integrations, which does not affect its prefix version.
+   */
   defaultMemberPermissions?: PermissionResolvable;
   description: string;
   /** Only usable inside servers, never in DMs. */

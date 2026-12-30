@@ -2,6 +2,7 @@ import type { Client, RESTPostAPIChatInputApplicationCommandsJSONBody } from "di
 import { ApplicationCommandType, InteractionContextType, PermissionsBitField, Routes } from "discord.js";
 import { logger } from "../logger/logger.ts";
 import type { Command } from "./command.ts";
+import { isGuildOnly } from "./command-access.ts";
 
 function toSlashCommandBody(command: Command): RESTPostAPIChatInputApplicationCommandsJSONBody {
   return {
@@ -9,7 +10,7 @@ function toSlashCommandBody(command: Command): RESTPostAPIChatInputApplicationCo
     description: command.description,
     type: ApplicationCommandType.ChatInput,
     options: command.options,
-    contexts: command.guildOnly ? [InteractionContextType.Guild] : undefined,
+    contexts: isGuildOnly(command) ? [InteractionContextType.Guild] : undefined,
     default_member_permissions:
       command.defaultMemberPermissions === undefined
         ? null

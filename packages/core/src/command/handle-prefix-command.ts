@@ -1,8 +1,8 @@
 import type { Message } from "discord.js";
 import { logger } from "../logger/logger.ts";
 import { COMMAND_ERROR_MESSAGE } from "./command.ts";
+import { getPrefixCommandDenial } from "./command-access.ts";
 import type { CommandRegistry } from "./command-registry.ts";
-import { getPrefixCommandDenial } from "./prefix-command-access.ts";
 
 /** Returns the command prefix for a guild (`null` in DMs). */
 export type PrefixResolver = (guildId: string | null) => Promise<string> | string;
