@@ -20,7 +20,7 @@ export async function handlePrefixCommand(message: Message, registry: CommandReg
   }
 
   const [name, ...args] = message.content.slice(prefix.length).trim().split(WHITESPACE);
-  const command = name ? registry.find(name.toLowerCase()) : undefined;
+  const command = name ? registry.find(name) : undefined;
   if (!command?.runPrefix) {
     return;
   }
