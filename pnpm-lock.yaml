@@ -222,7 +222,7 @@ importers:
         specifier: ^6.1.4
         version: 6.1.4
       turbo:
-        specifier: ^2.11.13
+        specifier: 2.11.13
         version: 2.11.13
       ultracite:
         specifier: 8.3.1
