@@ -1,14 +1,14 @@
 import type { Command } from "@repo/core";
 import { GUILD_PREFIX_MAX_LENGTH } from "@repo/db";
 import { ApplicationCommandOptionType, MessageFlags, PermissionFlagsBits } from "discord.js";
-import { resolveGuildPrefix, updateGuildPrefix } from "./guild-prefix.ts";
+import { getCurrentPrefix, updateGuildPrefix } from "./guild-prefix.ts";
 
 /** No whitespace or backticks (they would break the inline-code reply). */
 const VALID_PREFIX = new RegExp(`^[^\\s\`]{1,${GUILD_PREFIX_MAX_LENGTH}}$`, "u");
 
 async function showOrUpdatePrefix(guildId: string, newPrefix: string | null): Promise<string> {
   if (!newPrefix) {
-    return `The current prefix is \`${await resolveGuildPrefix(guildId)}\``;
+    return `The current prefix is \`${await getCurrentPrefix(guildId)}\``;
   }
   if (!VALID_PREFIX.test(newPrefix)) {
     return `A prefix must be 1-${GUILD_PREFIX_MAX_LENGTH} characters, without spaces or backticks.`;
@@ -34,8 +34,9 @@ export const prefixCommand = {
     if (!interaction.inGuild()) {
       return;
     }
-    const content = await showOrUpdatePrefix(interaction.guildId, interaction.options.getString("value"));
-    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+    // Discord needs an answer within 3 seconds, and the database can take longer.
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.editReply(await showOrUpdatePrefix(interaction.guildId, interaction.options.getString("value")));
   },
   async runPrefix(message, [newPrefix]) {
     if (!message.inGuild()) {

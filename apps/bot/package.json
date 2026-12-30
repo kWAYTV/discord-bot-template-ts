@@ -7,7 +7,7 @@
     "commands:clear": "node --env-file-if-exists=../../.env src/clear-guild-commands.ts",
     "dev": "node --watch --env-file-if-exists=../../.env src/index.ts",
     "start": "node src/index.ts",
-    "test": "node --test",
+    "test": "node --test --experimental-test-module-mocks",
     "typecheck": "tsc"
   },
   "dependencies": {
