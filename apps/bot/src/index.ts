@@ -1,9 +1,11 @@
 import { createBot, logger } from "@repo/core";
+import { closeDb } from "@repo/db";
 import { GatewayIntentBits } from "discord.js";
 import { env } from "./env.ts";
 import { generalFeature } from "./features/general/general.feature.ts";
 import { resolveGuildPrefix } from "./features/guild-settings/guild-prefix.ts";
 import { guildSettingsFeature } from "./features/guild-settings/guild-settings.feature.ts";
+import { createShutdown } from "./shutdown.ts";
 
 const bot = createBot({
   token: env.DISCORD_TOKEN,
@@ -11,7 +13,15 @@ const bot = createBot({
   features: [generalFeature, guildSettingsFeature],
   commandGuildId: env.NODE_ENV === "development" ? env.DEV_GUILD_ID : undefined,
   resolvePrefix: resolveGuildPrefix,
+  onFatal: () => shutdown(1),
 });
+
+const shutdown = createShutdown(async () => {
+  await bot.stop();
+  await closeDb();
+});
+process.on("SIGINT", () => shutdown(0));
+process.on("SIGTERM", () => shutdown(0));
 
 try {
   await bot.start();

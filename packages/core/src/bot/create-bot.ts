@@ -8,6 +8,7 @@ import { handleSlashCommand } from "../command/handle-slash-command.ts";
 import { attachEvents } from "../event/attach-events.ts";
 import type { AnyBotEvent, BotEvent } from "../event/bot-event.ts";
 import { logger } from "../logger/logger.ts";
+import { createConnectionEvents } from "./connection-events.ts";
 import type { Feature } from "./feature.ts";
 
 export interface BotOptions {
@@ -15,6 +16,8 @@ export interface BotOptions {
   commandGuildId?: string;
   features: readonly Feature[];
   intents: readonly GatewayIntentBits[];
+  /** Called when Discord closes the connection for good, e.g. because the token was reset. Exits with code 1 by default. */
+  onFatal?: () => void;
   /** Enables prefix commands. Requires the MessageContent intent. */
   resolvePrefix?: PrefixResolver;
   token: string;
@@ -37,6 +40,7 @@ export function createBot(options: BotOptions) {
       name: Events.InteractionCreate,
       run: (interaction) => handleSlashCommand(interaction, registry),
     } satisfies BotEvent<Events.InteractionCreate>,
+    ...createConnectionEvents(options.onFatal ?? (() => process.exit(1))),
     ...options.features.flatMap((feature) => feature.events ?? []),
   ];
 
@@ -48,11 +52,16 @@ export function createBot(options: BotOptions) {
     } satisfies BotEvent<Events.MessageCreate>);
   }
 
-  attachEvents(client, events);
+  const finishRunningEvents = attachEvents(client, events);
   logger.info(`Loaded ${options.features.length} features, ${registry.commands.length} commands`);
 
   return {
     client,
     start: () => client.login(options.token),
+    /** Lets running commands finish, then disconnects. */
+    stop: async () => {
+      await finishRunningEvents();
+      await client.destroy();
+    },
   };
 }
