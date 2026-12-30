@@ -1,2 +1,1 @@
-pnpm exec ultracite fix
-git update-index --again
+pnpm exec lint-staged

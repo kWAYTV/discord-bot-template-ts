@@ -16,12 +16,16 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
+  "lint-staged": {
+    "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "bumpp": "^12.3.0",
     "husky": "^9.1.7",
+    "lint-staged": "17.7.1",
     "rimraf": "^6.1.4",
     "turbo": "2.11.13",
     "ultracite": "8.3.1"
