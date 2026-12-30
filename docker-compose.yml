@@ -20,7 +20,7 @@ services:
       dockerfile: apps/bot/Dockerfile
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
-    command: [ "pnpm", "--filter", "@repo/db", "push", "--force" ]
+    command: [ "pnpm", "--filter", "@repo/db", "migrate" ]
     depends_on:
       postgres:
         condition: service_healthy

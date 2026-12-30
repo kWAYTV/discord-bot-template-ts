@@ -8,9 +8,10 @@
   },
   "scripts": {
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate",
+    "migrate": "node --env-file-if-exists=../../.env src/migration/migrate.ts",
     "push": "drizzle-kit push",
     "studio": "drizzle-kit studio",
+    "test": "node --test",
     "typecheck": "tsc"
   },
   "dependencies": {

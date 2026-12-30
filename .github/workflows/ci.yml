@@ -12,6 +12,18 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -32,6 +44,17 @@ jobs:
 
       - name: Test
         run: pnpm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+      # Renames make drizzle-kit ask a question, fail and still exit with 0, so look for its success message.
+      - name: Check that schema changes have a migration
+        run: |
+          output=$(pnpm -F @repo/db generate 2>&1)
+          echo "$output"
+          grep -q "No schema changes" <<< "$output"
+        env:
+          DATABASE_URL: postgresql://localhost/unused
 
   docker:
     runs-on: ubuntu-latest

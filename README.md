@@ -7,7 +7,7 @@ Needs Node 24+ and pnpm 12+.
 ```bash
 cp .env.example .env
 pnpm install
-pnpm -F @repo/db push
+pnpm -F @repo/db migrate
 pnpm dev
 ```
 
@@ -43,7 +43,10 @@ Events work the same way: `{ name: Events.X, run() {} } satisfies BotEvent<Event
 - `pnpm test`
 - `pnpm check` / `pnpm fix` – lint and format
 - `pnpm release` – bump, tag, push
-- `pnpm -F @repo/db generate | migrate | push | studio`
+- `pnpm -F @repo/db generate | migrate | studio`
+- `pnpm -F @repo/db push` – throwaway databases only, it can drop columns without asking
+
+After changing a schema, run `generate` and commit the migration it writes.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org).
 
