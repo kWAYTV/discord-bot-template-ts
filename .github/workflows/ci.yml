@@ -4,6 +4,7 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,6 +13,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [ 24, 26 ]
     services:
       postgres:
         image: postgres:18-alpine
@@ -31,7 +35,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: ${{ matrix.node }}
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -68,6 +72,18 @@ jobs:
         with:
           context: .
           file: apps/bot/Dockerfile
-          push: false
+          load: true
+          tags: bot:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Check that the bot loads in the image
+        run: >-
+          docker run --rm -e DISCORD_TOKEN=unused -e DATABASE_URL=postgresql://localhost/unused bot:ci
+          node --input-type=module --eval 'await import("./src/features/guild-settings/guild-settings.feature.ts")'
+
+      - name: Check that the image can migrate a database
+        run: |
+          docker compose up --detach --wait postgres
+          docker run --rm --network host -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+            bot:ci node /app/packages/db/src/migration/migrate.ts
