@@ -17,6 +17,7 @@ function toSlashCommandBody(command: Command): RESTPostAPIChatInputApplicationCo
   };
 }
 
+/** One invalid command makes Discord refuse the whole list. The bot then keeps running with the previous commands. */
 export async function deployCommands(client: Client<true>, commands: readonly Command[], guildId?: string) {
   const body = commands.filter((command) => command.runSlash).map(toSlashCommandBody);
   const applicationId = client.application.id;
@@ -24,6 +25,10 @@ export async function deployCommands(client: Client<true>, commands: readonly Co
     ? Routes.applicationGuildCommands(applicationId, guildId)
     : Routes.applicationCommands(applicationId);
 
-  await client.rest.put(route, { body });
-  logger.info(`Deployed ${body.length} slash commands ${guildId ? `to guild ${guildId}` : "globally"}`);
+  try {
+    await client.rest.put(route, { body });
+    logger.info(`Deployed ${body.length} slash commands ${guildId ? `to guild ${guildId}` : "globally"}`);
+  } catch (error) {
+    logger.error(error, `Could not deploy slash commands: ${body.map(({ name }) => name).join(", ")}`);
+  }
 }

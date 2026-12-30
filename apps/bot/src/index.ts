@@ -1,6 +1,7 @@
 import { createBot, logger } from "@repo/core";
 import { closeDb } from "@repo/db";
 import { GatewayIntentBits } from "discord.js";
+import { getCommandTarget } from "./command-target.ts";
 import { env } from "./env.ts";
 import { generalFeature } from "./features/general/general.feature.ts";
 import { resolveGuildPrefix } from "./features/guild-settings/guild-prefix.ts";
@@ -11,7 +12,7 @@ const bot = createBot({
   token: env.DISCORD_TOKEN,
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
   features: [generalFeature, guildSettingsFeature],
-  commandGuildId: env.NODE_ENV === "development" ? env.DEV_GUILD_ID : undefined,
+  ...getCommandTarget(env),
   resolvePrefix: resolveGuildPrefix,
   onFatal: () => shutdown(1),
 });

@@ -12,6 +12,7 @@ export async function handleSlashCommand(interaction: Interaction, registry: Com
   const command = registry.find(interaction.commandName);
   if (!command?.runSlash) {
     logger.warn(`Unknown slash command: ${interaction.commandName}`);
+    await interaction.reply({ content: "This command is no longer available.", flags: MessageFlags.Ephemeral });
     return;
   }
 

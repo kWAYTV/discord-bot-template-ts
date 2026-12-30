@@ -14,6 +14,8 @@ import type { Feature } from "./feature.ts";
 export interface BotOptions {
   /** Deploy slash commands to this guild only (instant updates). Omit to deploy globally. */
   commandGuildId?: string;
+  /** Set to `false` to keep the commands Discord already has. Defaults to `true`. */
+  deployCommands?: boolean;
   features: readonly Feature[];
   intents: readonly GatewayIntentBits[];
   /** Called when Discord closes the connection for good, e.g. because the token was reset. Exits with code 1 by default. */
@@ -32,7 +34,9 @@ export function createBot(options: BotOptions) {
       name: Events.ClientReady,
       once: true,
       run: async (readyClient) => {
-        await deployCommands(readyClient, registry.commands, options.commandGuildId);
+        if (options.deployCommands ?? true) {
+          await deployCommands(readyClient, registry.commands, options.commandGuildId);
+        }
         logger.info(`Ready! Logged in as ${readyClient.user.tag}`);
       },
     } satisfies BotEvent<Events.ClientReady>,

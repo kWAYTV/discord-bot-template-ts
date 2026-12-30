@@ -5,6 +5,13 @@ import { fakeInteraction } from "../testing/fakes.ts";
 import { createCommandRegistry } from "./command-registry.ts";
 import { handleSlashCommand } from "./handle-slash-command.ts";
 
+test("an unknown command is answered", async (t) => {
+  t.mock.method(logger, "warn", mock.fn());
+  const { interaction, responses } = fakeInteraction("removed");
+  await handleSlashCommand(interaction, createCommandRegistry([]));
+  assert.deepEqual(responses, ["reply"]);
+});
+
 const failingRegistry = (error: unknown) =>
   createCommandRegistry([{ name: "fail", description: "d", runSlash: () => Promise.reject(error) }]);
 

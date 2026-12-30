@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
+import type { Client } from "discord.js";
 import { Events, GatewayCloseCodes, GatewayIntentBits } from "discord.js";
 import { logger } from "../logger/logger.ts";
 import type { BotOptions } from "./create-bot.ts";
 import { createBot } from "./create-bot.ts";
 
 const TOKEN_HELP = /4004.*token/u;
+const DEPLOY_ERROR = /Could not deploy slash commands.*ping/u;
+const READY = /Ready!/u;
 const INTENT_HELP = /Message Content Intent.*Developer Portal/u;
 
 const bot = (options: Partial<BotOptions> = {}) =>
@@ -51,6 +54,35 @@ test("connection problems and warnings are logged", (t) => {
   assert.equal(warn.mock.callCount(), 2);
   assert.equal(error.mock.callCount(), 1);
   assert.equal(info.mock.callCount(), infoBefore + 1);
+});
+
+const readyClient = (put: () => Promise<unknown>) =>
+  ({ application: { id: "1" }, rest: { put }, user: { tag: "bot" } }) as unknown as Client<true>;
+
+const generalFeature = {
+  name: "general",
+  commands: [{ name: "ping", description: "d", runSlash: () => Promise.resolve() }],
+};
+
+test("a refused deploy names the commands and the bot still becomes ready", async (t) => {
+  const error = t.mock.method(logger, "error", mock.fn());
+  const info = t.mock.method(logger, "info", mock.fn());
+  const { client, stop } = bot({ features: [generalFeature] });
+  client.emit(
+    Events.ClientReady,
+    readyClient(() => Promise.reject(new Error("Invalid Form Body")))
+  );
+  await stop();
+  assert.match(String(error.mock.calls[0]?.arguments), DEPLOY_ERROR);
+  assert.match(String(info.mock.calls.at(-1)?.arguments), READY);
+});
+
+test("deployCommands: false leaves the commands on Discord alone", async () => {
+  const put = mock.fn(() => Promise.resolve());
+  const { client, stop } = bot({ features: [generalFeature], deployCommands: false });
+  client.emit(Events.ClientReady, readyClient(put));
+  await stop();
+  assert.equal(put.mock.callCount(), 0);
 });
 
 test("stop lets a running handler finish before disconnecting and ignores new events", async (t) => {
