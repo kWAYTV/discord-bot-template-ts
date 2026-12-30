@@ -11,6 +11,3 @@ catalog:
 
 allowBuilds:
   esbuild: true
-
-minimumReleaseAgeExclude:
-  - "@types/node@26.6.7"
