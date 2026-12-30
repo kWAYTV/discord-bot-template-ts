@@ -58,6 +58,21 @@ if (serverUrl) {
     await runMigrations(url);
     assert.deepEqual(await query(url, "SELECT id, prefix FROM guilds"), [{ id: "1", prefix: "?" }]);
   });
+
+  test("times are correct when the server is not in UTC, also for existing rows", async () => {
+    const url = await createDatabase();
+    const createTables = (await readFile(FIRST_MIGRATION, "utf8")).replaceAll("IF NOT EXISTS ", "");
+    await query(url, `ALTER DATABASE ${new URL(url).pathname.slice(1)} SET timezone = 'Asia/Tokyo'`);
+    await query(url, createTables, "INSERT INTO guilds (id) VALUES ('old')", "INSERT INTO users VALUES ('old', 'u')");
+    await runMigrations(url);
+    await query(url, "INSERT INTO guilds (id) VALUES ('new')");
+    const times = "SELECT updated_at AS t FROM guilds UNION ALL SELECT created_at FROM users";
+    const rows = await query(
+      url,
+      `SELECT abs(extract(epoch FROM t) - extract(epoch FROM now())) < 60 AS ok FROM (${times})`
+    );
+    assert.deepEqual(rows, [{ ok: true }, { ok: true }, { ok: true }]);
+  });
 } else {
   test("migrations", { skip: "TEST_DATABASE_URL is not set" });
 }
