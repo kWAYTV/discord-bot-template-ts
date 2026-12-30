@@ -25,6 +25,6 @@ jobs:
           node-version: 26
 
       - name: Generate changelog
-        run: npx changelogithub
+        run: npx changelogithub@15.0.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
