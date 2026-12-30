@@ -3,6 +3,7 @@ import { beforeEach, mock, test } from "node:test";
 import { logger } from "@repo/core";
 
 process.env.DISCORD_TOKEN = "fake";
+process.env.DATABASE_URL = "postgresql://localhost/unused";
 process.env.DEFAULT_PREFIX = "!";
 
 type Read = PromiseWithResolvers<string | undefined>;

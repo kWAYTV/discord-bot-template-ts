@@ -3,6 +3,7 @@ import { mock, test } from "node:test";
 import type { ChatInputCommandInteraction } from "discord.js";
 
 process.env.DISCORD_TOKEN = "fake";
+process.env.DATABASE_URL = "postgresql://localhost/unused";
 
 const steps: string[] = [];
 mock.module("@repo/db", {

@@ -1,3 +1,5 @@
+// First, so that every wrong setting is reported at once.
+import "./env.ts";
 import { createBot, logger } from "@repo/core";
 import { closeDb } from "@repo/db";
 import { GatewayIntentBits } from "discord.js";
