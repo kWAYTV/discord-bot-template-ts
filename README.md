@@ -40,6 +40,7 @@ Events work the same way: `{ name: Events.X, run() {} } satisfies BotEvent<Event
 
 - `pnpm dev` – run with watch
 - `pnpm typecheck`
+- `pnpm test`
 - `pnpm check` / `pnpm fix` – lint and format
 - `pnpm release` – bump, tag, push
 - `pnpm -F @repo/db generate | migrate | push | studio`

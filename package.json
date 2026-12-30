@@ -13,6 +13,7 @@
     "json:sort": "pnpm dlx sort-package-json package.json apps/*/package.json packages/*/package.json",
     "prepare": "husky",
     "release": "bumpp -r",
+    "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
