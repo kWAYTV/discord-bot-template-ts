@@ -3,9 +3,10 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      # Only reachable from this machine. The other services use the internal network.
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -19,8 +20,8 @@ services:
       context: .
       dockerfile: apps/bot/Dockerfile
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
-    command: [ "pnpm", "--filter", "@repo/db", "migrate" ]
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/postgres
+    command: [ "node", "/app/packages/db/src/migration/migrate.ts" ]
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,11 +32,13 @@ services:
       dockerfile: apps/bot/Dockerfile
     restart: unless-stopped
     env_file:
-      - .env.production
+      # Not required, so that `docker compose up -d postgres` works without it.
+      - path: .env.production
+        required: false
     environment:
       # Wins over .env.production.
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/postgres
     depends_on:
       migrator:
         condition: service_completed_successfully
