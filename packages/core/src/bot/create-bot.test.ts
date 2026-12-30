@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import type { Client } from "discord.js";
-import { Events, GatewayCloseCodes, GatewayIntentBits } from "discord.js";
+import { Events, GatewayCloseCodes, GatewayIntentBits, Partials } from "discord.js";
 import { logger } from "../logger/logger.ts";
 import type { BotOptions } from "./create-bot.ts";
 import { createBot } from "./create-bot.ts";
@@ -83,6 +83,16 @@ test("deployCommands: false leaves the commands on Discord alone", async () => {
   client.emit(Events.ClientReady, readyClient(put));
   await stop();
   assert.equal(put.mock.callCount(), 0);
+});
+
+test("replies ping the author, but text from users cannot ping everyone or a role", () => {
+  assert.deepEqual(bot().client.options.allowedMentions, { parse: ["users"], repliedUser: true });
+});
+
+test("clientOptions reach the client", () => {
+  const { client } = bot({ clientOptions: { allowedMentions: { parse: [] }, partials: [Partials.Channel] } });
+  assert.deepEqual(client.options.allowedMentions, { parse: [] });
+  assert.deepEqual(client.options.partials, [Partials.Channel]);
 });
 
 test("stop lets a running handler finish before disconnecting and ignores new events", async (t) => {

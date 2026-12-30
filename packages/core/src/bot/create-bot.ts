@@ -1,4 +1,4 @@
-import type { GatewayIntentBits } from "discord.js";
+import type { ClientOptions, GatewayIntentBits } from "discord.js";
 import { Client, Events } from "discord.js";
 import { createCommandRegistry } from "../command/command-registry.ts";
 import { deployCommands } from "../command/deploy-commands.ts";
@@ -12,6 +12,11 @@ import { createConnectionEvents } from "./connection-events.ts";
 import type { Feature } from "./feature.ts";
 
 export interface BotOptions {
+  /**
+   * Other discord.js options, such as presence, sweepers or sharding. By default, messages cannot ping
+   * everyone or a role. For DMs, add `partials: [Partials.Channel]` here and `DirectMessages` to `intents`.
+   */
+  clientOptions?: Omit<ClientOptions, "intents">;
   /** Deploy slash commands to this guild only (instant updates). Omit to deploy globally. */
   commandGuildId?: string;
   /** Set to `false` to keep the commands Discord already has. Defaults to `true`. */
@@ -26,7 +31,11 @@ export interface BotOptions {
 }
 
 export function createBot(options: BotOptions) {
-  const client = new Client({ intents: [...options.intents] });
+  const client = new Client({
+    allowedMentions: { parse: ["users"], repliedUser: true },
+    ...options.clientOptions,
+    intents: [...options.intents],
+  });
   const registry = createCommandRegistry(options.features.flatMap((feature) => feature.commands ?? []));
 
   const events: AnyBotEvent[] = [

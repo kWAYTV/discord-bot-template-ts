@@ -22,6 +22,7 @@ export interface Command {
   /** Only usable inside servers, never in DMs. */
   guildOnly?: boolean;
   name: string;
+  /** With `autocomplete: true`, answer it in an `InteractionCreate` event. The same goes for buttons, menus and modals. */
   options?: APIApplicationCommandOption[];
   runPrefix?: (message: Message, args: string[]) => Promise<void>;
   runSlash?: (interaction: ChatInputCommandInteraction) => Promise<void>;
